@@ -1,18 +1,19 @@
 import React from 'react';
-import type { Order } from './App';
+import type { GarmentStatus, Order } from './App';
 
 interface Props {
   orders: Order[];
+  selectedStatus: GarmentStatus | 'all';
 }
 
-const statusLabel: Record<string, string> = {
+const statusLabel: Record<GarmentStatus, string> = {
   received: 'Received',
   in_cleaning: 'In Cleaning',
   ready: 'Ready for Pickup',
   delivered: 'Delivered',
 };
 
-export const OrdersList: React.FC<Props> = ({ orders }) => {
+export const OrdersList: React.FC<Props> = ({ orders, selectedStatus }) => {
   if (orders.length === 0) {
     return <p>No active orders.</p>;
   }
@@ -34,11 +35,17 @@ export const OrdersList: React.FC<Props> = ({ orders }) => {
           </div>
           <small>Created: {new Date(order.createdAt).toLocaleString()}</small>
           <ul>
-            {order.garments.map((g) => (
-              <li key={g.id}>
-                {g.description} - <em>{statusLabel[g.status] ?? g.status}</em>
-              </li>
-            ))}
+            {order.garments.filter((g) => selectedStatus === 'all' || g.status === selectedStatus).length === 0 ? (
+              <li>No garments with selected status.</li>
+            ) : (
+              order.garments
+                .filter((g) => selectedStatus === 'all' || g.status === selectedStatus)
+                .map((g) => (
+                  <li key={g.id}>
+                    {g.description} - <em>{statusLabel[g.status] ?? g.status}</em>
+                  </li>
+                ))
+            )}
           </ul>
         </div>
       ))}
